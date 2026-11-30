@@ -196,8 +196,11 @@ dependencies {
     // LuaJ - for script support, bundled via jarJar
     compileOnly("org.luaj:luaj-jse:3.0.1")
 
-    // Official TaCZ 1.2.0, NeoForge 1.21.1 (CurseForge file 9454361).
-    implementation(libs.tacz)
+    // Official TaCZ 1.2.0, NeoForge 1.21.1.
+    // CI 预先把官方 jar 下载到 libs/tacz.jar（Modrinth CDN），存在时优先用本地文件，
+    // 避免构建依赖 CurseForge Maven。
+    val taczLocal = file("libs/tacz.jar")
+    if (taczLocal.isFile) implementation(files(taczLocal)) else implementation(libs.tacz)
 
     // Sable Companion — multi-loader compatibility library, bundled via jarJar
     implementation("dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:1.6.0")
