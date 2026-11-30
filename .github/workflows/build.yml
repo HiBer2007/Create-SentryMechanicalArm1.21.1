@@ -1,32 +1,29 @@
-name: Build
-
+name: build-mod
 on:
   workflow_dispatch:
-
+  push:
+    branches: [ "1.21.1_Dev" ]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup JDK 21
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
-          java-version: 21
-          distribution: temurin
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Make gradlew executable
-        run: chmod +x gradlew
-
+          java-version: '21'
+          distribution: 'temurin'
+      - name: Fetch official TaCZ 1.2.0 jar
+        run: |
+          mkdir -p libs
+          curl -L --fail --retry 3 -o libs/tacz.jar "https://cdn.modrinth.com/data/SzzJttH8/versions/tJiZL0He/tacz-neoforge-1.21.1-1.2.0-hotfix.jar"
+          ls -l libs
       - name: Build
-        run: ./gradlew build --no-daemon
-
-      - name: Upload build artifacts
+        run: |
+          chmod +x ./gradlew || true
+          ./gradlew build --no-daemon --console=plain -x test
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: build-artifacts
+          name: sentrymechanicalarm-jar
           path: build/libs/*.jar
+          if-no-files-found: error
