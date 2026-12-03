@@ -20,11 +20,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class InteractKeyMixin {
 
     @Inject(method = "interactBlock", at = @At("HEAD"), cancellable = true, remap = false)
-    private static void onInteractBlock(BlockHitResult blockHitResult, LocalPlayer player, Minecraft mc, CallbackInfo ci) {
+    private static void onInteractBlock(BlockHitResult blockHitResult, LocalPlayer player, Minecraft mc, boolean rightClick, CallbackInfo ci) {
         BlockPos blockPos = blockHitResult.getBlockPos();
         BlockState state = player.level().getBlockState(blockPos);
         if (state.getBlock() instanceof SentryArmBlock) {
-            PacketDistributor.sendToServer(new SentryInteractPacket(blockPos, InteractionHand.MAIN_HAND, false));
+            PacketDistributor.sendToServer(new SentryInteractPacket(blockPos, rightClick ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND, false));
             ci.cancel();
         }
     }
